@@ -294,6 +294,9 @@ final class ResultCacheValueExtensionsTest extends TestCase
         yield 'null' => [[null], 'unknown'];
         yield 'defined by two modules' => [[1, 'one'], 'int|string'];
         yield 'null in one module' => [[1, null], 'unknown'];
+        yield 'reference to another parameter' => [['%bar%'], 'unknown'];
+        yield 'string that builds on another parameter' => [['%app.root%/foo'], 'string'];
+        yield 'escaped percent signs' => [['%%bar%%'], 'string'];
     }
 
     public function testParameterValueIgnoresTheDefault(): void

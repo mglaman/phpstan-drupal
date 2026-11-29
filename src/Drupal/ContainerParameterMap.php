@@ -16,6 +16,7 @@ use function is_bool;
 use function is_float;
 use function is_int;
 use function is_string;
+use function preg_match;
 
 /**
  * Types of the container parameters that services.yml files define.
@@ -76,6 +77,11 @@ final class ContainerParameterMap
     private static function typeOf(mixed $value): ?Type
     {
         if (is_string($value)) {
+            // The container swaps a whole '%bar%' for the value of bar, which
+            // can be of any type. '%app.root%/foo' always stays a string.
+            if (preg_match('/^%([^%\s]+)%$/', $value) === 1) {
+                return null;
+            }
             return new StringType();
         }
         if (is_int($value)) {
