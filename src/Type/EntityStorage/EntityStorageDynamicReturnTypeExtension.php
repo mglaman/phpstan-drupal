@@ -92,6 +92,7 @@ class EntityStorageDynamicReturnTypeExtension implements DynamicMethodReturnType
             // Revisions are usually loaded from a storage typed as
             // RevisionableStorageInterface, which resolveFromStorage() matches
             // to whichever mapped entity type comes first, such as block_content.
+            // @todo Remove this guard once #1104 fixes resolveFromStorage().
             return $declaredReturnType;
         } else {
             $type = $this->entityDataRepository->resolveFromStorage($storageType)?->getClassType();
