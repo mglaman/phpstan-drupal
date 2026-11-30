@@ -1,0 +1,10 @@
+<?php
+
+namespace Drupal\options\Plugin\Field\FieldType;
+
+/**
+ * @property ?float $value
+ */
+class ListFloatItem extends ListItemBase {
+
+}
