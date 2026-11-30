@@ -1,0 +1,23 @@
+<?php
+
+namespace Drupal\image\Plugin\Field\FieldType;
+
+use Drupal\file\Plugin\Field\FieldType\FileItem;
+
+/**
+ * @property null $display
+ *   Even though this extends FileItem, the display property does not exist.
+ *   ImageItem::propertyDefinitions() unsets it, so reading it returns NULL
+ *   and a value written to it isn't saved.
+ * @property null $description
+ *   Even though this extends FileItem, the description property does not
+ *   exist. ImageItem::propertyDefinitions() unsets it, so reading it returns
+ *   NULL and a value written to it isn't saved. Use $alt or $title instead.
+ * @property ?string $alt
+ * @property ?string $title
+ * @property ?int $width
+ * @property ?int $height
+ */
+class ImageItem extends FileItem {
+
+}

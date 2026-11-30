@@ -1,0 +1,13 @@
+<?php
+
+namespace Drupal\options\Plugin\Field\FieldType;
+
+use Drupal\Core\Field\FieldItemBase;
+use Drupal\Core\TypedData\OptionsProviderInterface;
+
+/**
+ * @property int|float|string|null $value
+ */
+abstract class ListItemBase extends FieldItemBase implements OptionsProviderInterface {
+
+}

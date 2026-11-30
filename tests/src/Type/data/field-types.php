@@ -23,8 +23,13 @@ use Drupal\datetime\Plugin\Field\FieldType\DateTimeItem;
 use Drupal\datetime_range\Plugin\Field\FieldType\DateRangeItem;
 use Drupal\file\Plugin\Field\FieldType\FileItem;
 use Drupal\file\Plugin\Field\FieldType\FileUriItem;
+use Drupal\image\Plugin\Field\FieldType\ImageItem;
 use Drupal\link\Plugin\Field\FieldType\LinkItem;
 use Drupal\node\Entity\Node;
+use Drupal\options\Plugin\Field\FieldType\ListFloatItem;
+use Drupal\options\Plugin\Field\FieldType\ListIntegerItem;
+use Drupal\options\Plugin\Field\FieldType\ListItemBase;
+use Drupal\options\Plugin\Field\FieldType\ListStringItem;
 use Drupal\path\Plugin\Field\FieldType\PathItem;
 use Drupal\telephone\Plugin\Field\FieldType\TelephoneItem;
 use Drupal\text\Plugin\Field\FieldType\TextItem;
@@ -195,6 +200,38 @@ $telephone_field = $node->get('field_telephone')->first();
 assert($telephone_field instanceof TelephoneItem);
 assertType(TelephoneItem::class, $telephone_field);
 assertType('string|null', $telephone_field->value);
+
+// ImageItem.
+$image_field = $node->get('field_image')->first();
+assert($image_field instanceof ImageItem);
+assertType(ImageItem::class, $image_field);
+assertType('string|null', $image_field->alt);
+assertType('string|null', $image_field->title);
+assertType('int|null', $image_field->width);
+assertType('int|null', $image_field->height);
+assertType('null', $image_field->display);
+assertType('null', $image_field->description);
+assertType('Drupal\\file\\FileInterface|null', $image_field->entity);
+
+// ListItemBase.
+$list_field = $node->get('field_list')->first();
+assert($list_field instanceof ListItemBase);
+assertType('float|int|string|null', $list_field->value);
+
+// ListIntegerItem.
+$list_integer_field = $node->get('field_list_integer')->first();
+assert($list_integer_field instanceof ListIntegerItem);
+assertType('int|null', $list_integer_field->value);
+
+// ListFloatItem.
+$list_float_field = $node->get('field_list_float')->first();
+assert($list_float_field instanceof ListFloatItem);
+assertType('float|null', $list_float_field->value);
+
+// ListStringItem.
+$list_string_field = $node->get('field_list_string')->first();
+assert($list_string_field instanceof ListStringItem);
+assertType('string|null', $list_string_field->value);
 
 // TextITem.
 $text_field = $node->get('field_text')->first();
