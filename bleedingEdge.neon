@@ -8,3 +8,4 @@ parameters:
 			configGetUnknownKeyRule: true
 			formApiCallbackRule: true
 			lazyBuilderRule: true
+			phpDocSeeReferenceRule: true
