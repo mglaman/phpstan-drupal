@@ -15,6 +15,9 @@ final class EntityDynamicReturnTypeTest extends TypeInferenceTestCase
     {
         yield from self::gatherAssertTypes(__DIR__ . '/data/entity.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/entity-storage.php');
+        if (version_compare(\Drupal::VERSION, '11.3', '>=')) {
+            yield from self::gatherAssertTypes(__DIR__ . '/data/entity-storage-revision-unchanged.php');
+        }
         yield from self::gatherAssertTypes(__DIR__ . '/data/bug-355-entity-storage.php');
     }
 
