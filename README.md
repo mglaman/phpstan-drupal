@@ -273,6 +273,7 @@ What it currently enables:
 - `configGetUnknownKeyRule` — reports `Config::get()` calls with a key that isn't in the config schema. See "Config schema-based checks".
 - `formApiCallbackRule` — reports Form API callbacks that fail at runtime. See "Form API callback checks".
 - `lazyBuilderRule` — reports `#lazy_builder` render arrays that break the renderer's rules. See "#lazy_builder checks".
+- `phpDocSeeReferenceRule` — reports `@see` tags that reference a class, method or function that doesn't exist. See "@see reference checks".
 - `checkCoreDeprecatedHooksInApiFiles` and `checkContribDeprecatedHooksInApiFiles` — load the `.api.php` files of core and contrib modules. No rule reports deprecated hook implementations from them yet. See [#963](https://github.com/mglaman/phpstan-drupal/issues/963).
 
 > [!NOTE]
@@ -374,6 +375,37 @@ The first one fails on every request. So do too few arguments and arguments of t
 Drupal passes the arguments by position, after `array_values()`, so string keys in the arguments array don't name parameters.
 
 Only array literals are checked. An element built across several statements, such as `$build['#lazy_builder'] = ...` followed by `$build['#title'] = ...`, is not.
+
+#### @see reference checks
+
+`phpDocSeeReferenceRule` reports `@see` tags whose target doesn't exist, such as a class that was moved or a function that became a `#[Hook]` method. It is opt-in and enabled by `bleedingEdge.neon`.
+
+```neon
+parameters:
+    drupal:
+        rules:
+            phpDocSeeReferenceRule: true
+```
+
+It checks these targets:
+
+- A fully qualified class, like `\Drupal\Core\Cache\Cache` (`phpDocSee.classNotFound`).
+- A method, like `\Drupal\Core\Cache\Cache::invalidateTags()`, `self::build()`, `static::build()` or `parent::build()` (`phpDocSee.methodNotFound`).
+- A constant or a method written without parentheses, like `\Drupal\Core\Cache\CacheBackendInterface::CACHE_PERMANENT` (`phpDocSee.memberNotFound`).
+- A function, like `node_type_get_names()` (`phpDocSee.functionNotFound`).
+- A method of the current class written without a class, like `build()`, which should be `self::build()` (`phpDocSee.methodWithoutClass`).
+
+URLs, file names, templates, service IDs, unqualified class names and other text are not checked. Neither are `hook_*()` references, because they point at functions in `.api.php` files. A function written without parentheses, like `\drupal_flush_all_caches`, counts as a function.
+
+Some targets that exist are reported as unknown: a class or function from an optional dependency that isn't installed, and a function in a theme engine's `.engine` file, like `twig_render_template()`, because phpstan-drupal doesn't load those files. Ignore them with the identifier:
+
+```neon
+parameters:
+    ignoreErrors:
+        -
+            identifier: phpDocSee.classNotFound
+            path: src/Plugin/OptionalIntegration.php
+```
 
 #### Detecting @todo comments referencing the current Drupal.org issue (contrib CI)
 

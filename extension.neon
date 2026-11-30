@@ -71,6 +71,7 @@ parameters:
 			configGetUnknownKeyRule: false
 			formApiCallbackRule: false
 			lazyBuilderRule: false
+			phpDocSeeReferenceRule: false
 		entityMapping:
 			aggregator_feed:
 				class: Drupal\aggregator\Entity\Feed
@@ -322,6 +323,7 @@ parametersSchema:
 			configGetUnknownKeyRule: boolean()
 			formApiCallbackRule: boolean()
 			lazyBuilderRule: boolean()
+			phpDocSeeReferenceRule: boolean()
 		])
 		entityMapping: arrayOf(anyOf(
 			structure([
