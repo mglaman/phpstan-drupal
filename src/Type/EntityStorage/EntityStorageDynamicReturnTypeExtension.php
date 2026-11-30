@@ -89,7 +89,7 @@ class EntityStorageDynamicReturnTypeExtension implements DynamicMethodReturnType
         if ($storageType instanceof EntityStorageType) {
             $type = $this->entityDataRepository->get($storageType->getEntityTypeId())->getClassType();
         } else {
-            $type = $this->entityDataRepository->resolveFromStorage($storageType)?->getClassType();
+            $type = $this->entityDataRepository->resolveClassTypeFromStorage($storageType);
         }
         if ($type === null) {
             return $declaredReturnType;
