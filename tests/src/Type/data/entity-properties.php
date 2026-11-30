@@ -11,6 +11,12 @@ use function PHPStan\Testing\assertType;
 $node = Node::create(['type' => 'page']);
 assertType('Drupal\Core\Field\FieldItemListInterface', $node->uid);
 
+// Assigning to a field sets its value; the property is still the field.
+$node->title = 'foo';
+assertType('Drupal\Core\Field\FieldItemListInterface', $node->title);
+$node->field_tags = [1, 2];
+assertType('Drupal\Core\Field\FieldItemListInterface', $node->field_tags);
+
 $entity = ReflectionEntityTest::create();
 assertType('Drupal\Core\Field\EntityReferenceFieldItemListInterface', $entity->user_id);
 assertType('Drupal\Core\Field\EntityReferenceFieldItemListInterface<Drupal\entity_test\Entity\EntityTest>', $entity->related);
