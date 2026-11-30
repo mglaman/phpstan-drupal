@@ -38,11 +38,9 @@ class Foo {
         $entity = $this->myEntityStorage->load('123');
         assertType('Drupal\Core\Entity\EntityInterface|null', $entity);
         $entity = $this->configEntityStorage->load('123');
-        // @todo this can safely say it is ConfigEntityInterface as return type.
-        assertType('Drupal\Core\Entity\EntityInterface|null', $entity);
+        assertType('Drupal\Core\Config\Entity\ConfigEntityInterface|null', $entity);
         $entity = $this->contentEntityStorage->load('123');
-        // @todo this can safely say it is ConfigEntityInterface as return type.
-        assertType('Drupal\Core\Entity\EntityInterface|null', $entity);
+        assertType('Drupal\Core\Entity\ContentEntityInterface|null', $entity);
         $entity = $this->nodeStorage->load('123');
         assertType('Drupal\node\Entity\Node|null', $entity);
     }

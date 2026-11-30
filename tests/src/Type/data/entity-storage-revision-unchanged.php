@@ -15,7 +15,13 @@ assertType('Drupal\taxonomy\Entity\Term|null', $termStorage->loadRevisionUnchang
 $userStorage = \Drupal::entityTypeManager()->getStorage('user');
 assertType('Drupal\user\Entity\User|null', $userStorage->loadRevisionUnchanged(42));
 
-// A storage typed as RevisionableStorageInterface could hold any revisionable entity type.
+// A storage typed as RevisionableStorageInterface could hold any revisionable
+// entity type. Every mapped one is a content entity.
 /** @var \Drupal\Core\Entity\RevisionableStorageInterface $revisionableStorage */
 $revisionableStorage = \Drupal::entityTypeManager()->getStorage('node');
-assertType('Drupal\Core\Entity\EntityInterface|null', $revisionableStorage->loadRevisionUnchanged(42));
+assertType('Drupal\Core\Entity\ContentEntityInterface|null', $revisionableStorage->loadRevisionUnchanged(42));
+
+// Only node's storage implements NodeStorageInterface.
+function nodeStorageInterface(\Drupal\node\NodeStorageInterface $nodeStorage): void {
+    assertType('Drupal\node\Entity\Node|null', $nodeStorage->loadRevisionUnchanged(42));
+}

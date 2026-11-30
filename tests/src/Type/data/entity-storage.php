@@ -146,8 +146,42 @@ assertType('array<int, Drupal\node\Entity\Node>', $storage->loadMultiple(['42', 
 assertType('array<int, Drupal\node\Entity\Node>', $storage->loadMultiple(NULL));
 assertType('array<int, Drupal\node\Entity\Node>', $storage->loadByProperties([]));
 
-// A storage typed as RevisionableStorageInterface could hold any revisionable entity type.
+// A storage typed as RevisionableStorageInterface could hold any revisionable
+// entity type. Every mapped one is a content entity.
 /** @var \Drupal\Core\Entity\RevisionableStorageInterface $revisionableStorage */
 $revisionableStorage = \Drupal::entityTypeManager()->getStorage('node');
-assertType('Drupal\Core\Entity\RevisionableInterface|null', $revisionableStorage->loadRevision(42));
-assertType('array<Drupal\Core\Entity\RevisionableInterface>', $revisionableStorage->loadMultipleRevisions([42, 29]));
+assertType('Drupal\Core\Entity\ContentEntityInterface|null', $revisionableStorage->loadRevision(42));
+assertType('array<int, Drupal\Core\Entity\ContentEntityInterface>', $revisionableStorage->loadMultipleRevisions([42, 29]));
+
+// Broad storage interfaces match the storage of several entity types. They
+// resolve to the base interface that every match shares, or keep the declared
+// type when content and config entity types both match.
+function broadStorageInterfaces(
+    \Drupal\Core\Entity\RevisionableStorageInterface $revisionable,
+    \Drupal\Core\Entity\TranslatableRevisionableStorageInterface $translatableRevisionable,
+    \Drupal\Core\Entity\Sql\SqlEntityStorageInterface $sql,
+    \Drupal\Core\Entity\Sql\SqlContentEntityStorage $sqlContent,
+    \Drupal\Core\Config\Entity\ConfigEntityStorage $config,
+    \Drupal\Core\Entity\EntityStorageInterface $any,
+): void {
+    assertType('Drupal\Core\Entity\ContentEntityInterface|null', $revisionable->load(42));
+    assertType('Drupal\Core\Entity\ContentEntityInterface|null', $translatableRevisionable->load(42));
+    assertType('Drupal\Core\Entity\ContentEntityInterface|null', $sql->load(42));
+    assertType('array<int, Drupal\Core\Entity\ContentEntityInterface>', $sql->loadMultiple([42, 29]));
+    assertType('Drupal\Core\Entity\ContentEntityInterface|null', $sqlContent->load(42));
+    assertType('Drupal\Core\Config\Entity\ConfigEntityInterface|null', $config->load('foo'));
+    assertType('array<string, Drupal\Core\Config\Entity\ConfigEntityInterface>', $config->loadMultiple());
+    assertType('Drupal\Core\Entity\EntityInterface|null', $any->load(42));
+
+    $revision = $revisionable->load(42);
+    if ($revision !== null) {
+        assertType('Drupal\Core\Entity\ContentEntityInterface', $revisionable->createRevision($revision));
+    }
+}
+
+// Only node's storage implements NodeStorageInterface.
+function nodeStorageInterface(\Drupal\node\NodeStorageInterface $nodeStorage): void {
+    assertType('Drupal\node\Entity\Node|null', $nodeStorage->load(42));
+    assertType('Drupal\node\Entity\Node|null', $nodeStorage->loadRevision(42));
+    assertType('array<int, Drupal\node\Entity\Node>', $nodeStorage->loadMultipleRevisions([42, 29]));
+}
