@@ -78,7 +78,7 @@ class EntityFieldReflection implements PropertyReflection
 
     public function canChangeTypeAfterAssignment(): bool
     {
-        return true;
+        return $this->propertyName === 'original' || !$this->isContentEntityType();
     }
 
     public function getDeclaringClass(): ClassReflection
