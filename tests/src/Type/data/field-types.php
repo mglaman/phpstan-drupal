@@ -209,8 +209,8 @@ assertType('string|null', $image_field->alt);
 assertType('string|null', $image_field->title);
 assertType('int|null', $image_field->width);
 assertType('int|null', $image_field->height);
-assertType('never', $image_field->display);
-assertType('never', $image_field->description);
+assertType('null', $image_field->display);
+assertType('null', $image_field->description);
 assertType('Drupal\\file\\FileInterface|null', $image_field->entity);
 
 // ListItemBase.
