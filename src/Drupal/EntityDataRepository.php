@@ -52,12 +52,19 @@ final class EntityDataRepository
         if ($callerType->equals(new ObjectType(ContentEntityStorageInterface::class))) {
             return null;
         }
+        // A broad storage interface, such as RevisionableStorageInterface,
+        // matches the storage of several entity types. Only resolve the caller
+        // when one entity type's storage matches.
+        $match = null;
         foreach ($this->entityData as $entityData) {
             $storageType = $entityData->getStorageType();
             if ($storageType !== null && $callerType->isSuperTypeOf($storageType)->yes()) {
-                return $entityData;
+                if ($match !== null) {
+                    return null;
+                }
+                $match = $entityData;
             }
         }
-        return null;
+        return $match;
     }
 }

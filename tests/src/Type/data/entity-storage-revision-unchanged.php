@@ -19,3 +19,8 @@ assertType('Drupal\user\Entity\User|null', $userStorage->loadRevisionUnchanged(4
 /** @var \Drupal\Core\Entity\RevisionableStorageInterface $revisionableStorage */
 $revisionableStorage = \Drupal::entityTypeManager()->getStorage('node');
 assertType('Drupal\Core\Entity\EntityInterface|null', $revisionableStorage->loadRevisionUnchanged(42));
+
+// Only node's storage implements NodeStorageInterface.
+function nodeStorageInterface(\Drupal\node\NodeStorageInterface $nodeStorage): void {
+    assertType('Drupal\node\Entity\Node|null', $nodeStorage->loadRevisionUnchanged(42));
+}
