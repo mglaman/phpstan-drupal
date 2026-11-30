@@ -20,6 +20,11 @@ final class DrupalContainerDynamicReturnTypeTest extends TypeInferenceTestCase
         yield from self::gatherAssertTypes(__DIR__ . '/data/bug-1012.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/container-optional.php');
         yield from self::gatherAssertTypes(__DIR__ . '/data/synthetic.php');
+        yield from self::gatherAssertTypes(__DIR__ . '/data/container-parameter.php');
+        // Drupal 11.2 added options.skip_procedural_hook_scan.
+        if (version_compare(\Drupal::VERSION, '11.2', '>=')) {
+            yield from self::gatherAssertTypes(__DIR__ . '/data/container-parameter-options.php');
+        }
     }
 
     /**
