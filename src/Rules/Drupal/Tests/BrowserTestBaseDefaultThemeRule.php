@@ -4,6 +4,7 @@ namespace mglaman\PHPStanDrupal\Rules\Drupal\Tests;
 
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
@@ -83,8 +84,7 @@ final class BrowserTestBaseDefaultThemeRule implements Rule
         if ($reflection->isAbstract()) {
             return [];
         }
-        $defaultProperties = $reflection->getNativeReflection()->getDefaultProperties();
-        $profile = $defaultProperties['profile'] ?? null;
+        $profile = $this->getDefaultValue($reflection, 'profile');
 
         $testingProfilesWithoutThemes = [
             'testing',
@@ -99,7 +99,7 @@ final class BrowserTestBaseDefaultThemeRule implements Rule
             return [];
         }
 
-        $defaultTheme = $defaultProperties['defaultTheme'] ?? null;
+        $defaultTheme = $this->getDefaultValue($reflection, 'defaultTheme');
 
         if ($defaultTheme === null || $defaultTheme === '') {
             return [
@@ -110,5 +110,51 @@ final class BrowserTestBaseDefaultThemeRule implements Rule
             ];
         }
         return [];
+    }
+
+    /**
+     * Returns a property's default value the way PHP resolves it.
+     *
+     * PHPStan's native reflection resolves a property to the parent class's
+     * declaration before the one from a trait, so a $defaultTheme set in a
+     * trait reads as BrowserTestBase's NULL. Check each class's own
+     * declaration, then its traits, then move to the parent class.
+     */
+    private function getDefaultValue(ClassReflection $reflection, string $propertyName): mixed
+    {
+        $classReflection = $reflection;
+        while ($classReflection !== null) {
+            $nativeReflection = $classReflection->getNativeReflection();
+            if ($nativeReflection->hasProperty($propertyName)) {
+                $property = $nativeReflection->getProperty($propertyName);
+                if ($property->getDeclaringClass()->getName() === $classReflection->getName()) {
+                    return $property->getDefaultValue();
+                }
+            }
+            $traitValue = $this->getDefaultValueFromTraits($classReflection, $propertyName);
+            if ($traitValue !== null) {
+                return $traitValue;
+            }
+            $classReflection = $classReflection->getParentClass();
+        }
+        return null;
+    }
+
+    private function getDefaultValueFromTraits(ClassReflection $classReflection, string $propertyName): mixed
+    {
+        foreach ($classReflection->getTraits() as $trait) {
+            $nativeReflection = $trait->getNativeReflection();
+            if ($nativeReflection->hasProperty($propertyName)) {
+                $property = $nativeReflection->getProperty($propertyName);
+                if ($property->getDeclaringClass()->getName() === $trait->getName()) {
+                    return $property->getDefaultValue();
+                }
+            }
+            $value = $this->getDefaultValueFromTraits($trait, $propertyName);
+            if ($value !== null) {
+                return $value;
+            }
+        }
+        return null;
     }
 }
