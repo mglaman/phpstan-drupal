@@ -32,6 +32,11 @@ class EntityListBuilderOperationsCacheabilityRule implements Rule
 
     private const METHODS = ['getOperations', 'getDefaultOperations'];
 
+    public function __construct(
+        private readonly string $drupalVersion = Drupal::VERSION,
+    ) {
+    }
+
     public function getNodeType(): string
     {
         return ClassMethod::class;
@@ -39,8 +44,9 @@ class EntityListBuilderOperationsCacheabilityRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        // Version gate: only applies for Drupal 11.3.x.
-        if (version_compare(Drupal::VERSION, '11.3', '<') || version_compare(Drupal::VERSION, '12.0', '>=')) {
+        // Version gate: only applies for Drupal 11.3.x. Compare against
+        // 12.0-dev so that 12.0-dev and pre-releases are excluded too.
+        if (version_compare($this->drupalVersion, '11.3', '<') || version_compare($this->drupalVersion, '12.0-dev', '>=')) {
             return [];
         }
 
