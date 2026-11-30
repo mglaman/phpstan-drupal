@@ -44,6 +44,18 @@ final class BrowserTestBaseDefaultThemeRuleTest extends DrupalRuleTestCase {
             []
         ];
         yield [
+            __DIR__ . '/../../fixtures/drupal/modules/module_with_tests/tests/src/Functional/DefaultThemeFromTraitTest.php',
+            []
+        ];
+        yield [
+            __DIR__ . '/../../fixtures/drupal/modules/module_with_tests/tests/src/Functional/DefaultThemeFromNestedTraitTest.php',
+            []
+        ];
+        yield [
+            __DIR__ . '/../../fixtures/drupal/modules/module_with_tests/tests/src/Functional/ExtendsDefaultThemeFromTraitTest.php',
+            []
+        ];
+        yield [
             __DIR__ . '/../../fixtures/drupal/core/tests/Drupal/FunctionalTests/Installer/InstallerExistingConfigMultilingualTest.php',
             []
         ];
