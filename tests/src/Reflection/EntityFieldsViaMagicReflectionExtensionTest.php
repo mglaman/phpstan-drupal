@@ -14,7 +14,6 @@ use PHPStan\Testing\PHPStanTestCase;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\NullType;
 use PHPStan\Type\ObjectType;
-use PHPStan\Type\StringType;
 use PHPStan\Type\VerbosityLevel;
 
 final class EntityFieldsViaMagicReflectionExtensionTest extends PHPStanTestCase {
@@ -87,15 +86,15 @@ final class EntityFieldsViaMagicReflectionExtensionTest extends PHPStanTestCase 
             'target_id',
             true,
         ];
-        yield 'field item list: value (read from interface stub)' => [
+        yield 'field item list: value' => [
             \Drupal\Core\Field\FieldItemList::class,
             'value',
-            false,
+            true,
         ];
-        yield 'field item list_interface: value' => [
+        yield 'field item list interface: value' => [
             \Drupal\Core\Field\FieldItemListInterface::class,
             'value',
-            false,
+            true,
         ];
         // Values typed as the interface itself, such as $node->uid, are the
         // common case and must be handled like the concrete class.
@@ -145,11 +144,11 @@ final class EntityFieldsViaMagicReflectionExtensionTest extends PHPStanTestCase 
     {
         $classReflection = $this->createReflectionProvider()->getClass(\Drupal\Core\Field\FieldItemList::class);
         $propertyReflection = $this->extension->getProperty($classReflection, 'value');
-        $readableType = $propertyReflection->getReadableType();
-        self::assertInstanceOf(StringType::class, $readableType);
+        self::assertInstanceOf(MixedType::class, $propertyReflection->getReadableType());
+        self::assertInstanceOf(MixedType::class, $propertyReflection->getWritableType());
         $propertyReflection = $this->extension->getProperty($classReflection, 'target_id');
-        $readableType = $propertyReflection->getReadableType();
-        self::assertInstanceOf(StringType::class, $readableType);
+        self::assertSame('int|string|null', $propertyReflection->getReadableType()->describe(VerbosityLevel::typeOnly()));
+        self::assertSame('int|string|null', $propertyReflection->getWritableType()->describe(VerbosityLevel::typeOnly()));
         $propertyReflection = $this->extension->getProperty($classReflection, 'entity');
         $readableType = $propertyReflection->getReadableType();
         self::assertSame('Drupal\Core\Entity\EntityInterface|null', $readableType->describe(VerbosityLevel::typeOnly()));
@@ -165,7 +164,7 @@ final class EntityFieldsViaMagicReflectionExtensionTest extends PHPStanTestCase 
         $readableType = $propertyReflection->getReadableType();
         self::assertSame('Drupal\Core\Entity\EntityInterface|null', $readableType->describe(VerbosityLevel::typeOnly()));
         $propertyReflection = $this->extension->getProperty($classReflection, 'target_id');
-        self::assertInstanceOf(StringType::class, $propertyReflection->getReadableType());
+        self::assertSame('int|string|null', $propertyReflection->getReadableType()->describe(VerbosityLevel::typeOnly()));
     }
 
 }

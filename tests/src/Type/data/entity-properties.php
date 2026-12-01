@@ -4,6 +4,10 @@ namespace DrupalEntity;
 
 use Drupal\Core\Field\EntityReferenceFieldItemList;
 use Drupal\Core\Field\FieldItemList;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\Plugin\Field\FieldType\EntityReferenceItem;
+use Drupal\Core\Field\Plugin\Field\FieldType\IntegerItem;
+use Drupal\Core\Field\Plugin\Field\FieldType\StringItem;
 use Drupal\node\Entity\Node;
 use Drupal\phpstan_fixtures\Entity\ReflectionEntityTest;
 use function PHPStan\Testing\assertType;
@@ -25,15 +29,27 @@ assertType('array<int, Drupal\entity_test\Entity\EntityTest>', $entity->related-
 
 // FieldItemList magic property delegation via __get.
 /** @var FieldItemList $fieldItemList */
-// Known entity reference properties have specific types via extension.
+// Without a known item type, entity and target_id use the entity reference
+// types, and other properties are mixed.
 assertType('Drupal\Core\Entity\EntityInterface|null', $fieldItemList->entity);
-assertType('string', $fieldItemList->target_id);
-// 'value' is mixed because FieldItemListInterface declares @property mixed $value.
+assertType('int|string|null', $fieldItemList->target_id);
 assertType('mixed', $fieldItemList->value);
 // Previously unsupported properties now return mixed via extension (not null).
 assertType('mixed', $fieldItemList->format);
 assertType('mixed', $fieldItemList->processed);
 assertType('mixed', $fieldItemList->uri);
+
+// With a known item type, properties come from the first item, or NULL when
+// the list is empty.
+/** @var FieldItemListInterface<IntegerItem> $integerList */
+assertType('int|null', $integerList->value);
+/** @var FieldItemListInterface<StringItem> $stringList */
+assertType('string|null', $stringList->value);
+/** @var FieldItemListInterface<EntityReferenceItem<Node>> $nodeReferenceList */
+assertType('int|string|null', $nodeReferenceList->target_id);
+assertType('Drupal\node\Entity\Node|null', $nodeReferenceList->entity);
+// Properties the item type doesn't declare are mixed.
+assertType('mixed', $integerList->format);
 
 // Stub-declared @property types are not overridden by the extension.
 // EntityReferenceFieldItemListInterface declares target_id and entity via @property.
