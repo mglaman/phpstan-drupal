@@ -2,10 +2,16 @@
 
 namespace mglaman\PHPStanDrupal\Reflection;
 
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use PHPStan\Analyser\OutOfClassScope;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Reflection\ExtendedPropertyReflection;
 use PHPStan\Reflection\PropertyReflection;
 use PHPStan\TrinaryLogic;
+use PHPStan\Type\IntegerType;
 use PHPStan\Type\MixedType;
+use PHPStan\Type\NullType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\StringType;
 use PHPStan\Type\Type;
@@ -34,35 +40,53 @@ class FieldItemListPropertyReflection implements PropertyReflection
 
     public function getReadableType(): Type
     {
-        if ($this->propertyName === 'entity') {
-            return TypeCombinator::addNull(new ObjectType('Drupal\Core\Entity\EntityInterface'));
+        $itemProperty = $this->getItemProperty();
+        if ($itemProperty !== null) {
+            // FieldItemList::__get() returns NULL when the list is empty.
+            return TypeCombinator::addNull($itemProperty->getReadableType());
         }
-        if ($this->propertyName === 'target_id') {
-            // @todo needs to be union type.
-            return new StringType();
-        }
-        // @todo this is wrong, integer/bool/decimal/etc all use single value property.
-        if ($this->propertyName === 'value') {
-            return new StringType();
-        }
-
-        // Fallback: unknown properties delegated via __get could be any type.
-        return new MixedType();
+        return $this->getFallbackType();
     }
 
     public function getWritableType(): Type
     {
+        $itemProperty = $this->getItemProperty();
+        if ($itemProperty !== null) {
+            return $itemProperty->getWritableType();
+        }
+        return $this->getFallbackType();
+    }
+
+    /**
+     * Returns the property of the list's item type, when the item type is known.
+     *
+     * FieldItemList::__get() and ::__set() delegate to the first item.
+     */
+    private function getItemProperty(): ?ExtendedPropertyReflection
+    {
+        $itemType = $this->declaringClass
+            ->getAncestorWithClassName(FieldItemListInterface::class)
+            ?->getActiveTemplateTypeMap()
+            ->getType('T');
+        if ($itemType === null || !$itemType->hasInstanceProperty($this->propertyName)->yes()) {
+            return null;
+        }
+        return $itemType->getInstanceProperty($this->propertyName, new OutOfClassScope());
+    }
+
+    /**
+     * Returns the type of a property when the item type is unknown.
+     */
+    private function getFallbackType(): Type
+    {
         if ($this->propertyName === 'entity') {
-            return TypeCombinator::addNull(new ObjectType('Drupal\Core\Entity\EntityInterface'));
+            return TypeCombinator::addNull(new ObjectType(EntityInterface::class));
         }
         if ($this->propertyName === 'target_id') {
-            return new StringType();
+            // Entity IDs are integers or strings.
+            return TypeCombinator::union(new IntegerType(), new StringType(), new NullType());
         }
-        if ($this->propertyName === 'value') {
-            return new StringType();
-        }
-
-        // Fallback: unknown properties delegated via __set could be any type.
+        // Other properties depend on the field type.
         return new MixedType();
     }
 
