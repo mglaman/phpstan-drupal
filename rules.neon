@@ -82,6 +82,10 @@ services:
 	-
 		class: mglaman\PHPStanDrupal\Rules\Drupal\PhpDocSeeReferenceRule
 	-
+		class: mglaman\PHPStanDrupal\Rules\Drupal\EntityQuery\EntityQueryAccessCheckCollector
+		tags:
+			- phpstan.collector
+	-
 		class: mglaman\PHPStanDrupal\Rules\Drupal\RenderCallback\RenderCallbackCollector
 		tags:
 			- phpstan.collector
