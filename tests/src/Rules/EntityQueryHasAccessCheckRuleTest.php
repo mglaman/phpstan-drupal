@@ -4,14 +4,23 @@ declare(strict_types=1);
 
 namespace mglaman\PHPStanDrupal\Tests\Rules;
 
+use mglaman\PHPStanDrupal\Rules\Drupal\EntityQuery\EntityQueryAccessCheckCollector;
 use mglaman\PHPStanDrupal\Rules\Drupal\EntityQuery\EntityQueryHasAccessCheckRule;
 use mglaman\PHPStanDrupal\Tests\DrupalRuleTestCase;
+use PHPStan\Node\Printer\ExprPrinter;
 
 final class EntityQueryHasAccessCheckRuleTest extends DrupalRuleTestCase
 {
     protected function getRule(): \PHPStan\Rules\Rule
     {
         return new EntityQueryHasAccessCheckRule();
+    }
+
+    protected function getCollectors(): array
+    {
+        return [
+            new EntityQueryAccessCheckCollector(self::getContainer()->getByType(ExprPrinter::class)),
+        ];
     }
 
     /**
@@ -158,6 +167,27 @@ final class EntityQueryHasAccessCheckRuleTest extends DrupalRuleTestCase
         yield 'bug-x.php' => [
             [__DIR__.'/data/bug-545.php'],
             []
+        ];
+
+        yield 'bug-1092.php' => [
+            [__DIR__ . '/data/bug-1092.php'],
+            [
+                [
+                    'Relying on entity queries to check access by default is deprecated in drupal:9.2.0 and an error will be thrown from drupal:10.0.0. Call \\Drupal\\Core\\Entity\\Query\\QueryInterface::accessCheck() with TRUE or FALSE to specify whether access should be checked.',
+                    21,
+                    'See https://www.drupal.org/node/3201242',
+                ],
+                [
+                    'Relying on entity queries to check access by default is deprecated in drupal:9.2.0 and an error will be thrown from drupal:10.0.0. Call \\Drupal\\Core\\Entity\\Query\\QueryInterface::accessCheck() with TRUE or FALSE to specify whether access should be checked.',
+                    22,
+                    'See https://www.drupal.org/node/3201242',
+                ],
+                [
+                    'Relying on entity queries to check access by default is deprecated in drupal:9.2.0 and an error will be thrown from drupal:10.0.0. Call \\Drupal\\Core\\Entity\\Query\\QueryInterface::accessCheck() with TRUE or FALSE to specify whether access should be checked.',
+                    28,
+                    'See https://www.drupal.org/node/3201242',
+                ],
+            ]
         ];
 
         yield 'bug-613.php' => [
